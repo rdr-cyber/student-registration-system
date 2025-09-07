@@ -1,5 +1,7 @@
 {
   "version": 2,
+  "outputDirectory": ".",
+  "devCommand": "python -m http.server 8000",
   "builds": [
     {
       "src": "**/*.html",

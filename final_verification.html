@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Verification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        button {
+            background: #4361ee;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #3a56d4;
+        }
+        .error {
+            color: red;
+            background: #ffe6e6;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            color: green;
+            background: #e6ffe6;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .warning {
+            color: orange;
+            background: #fff3e6;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        pre {
+            background: #333;
+            color: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .step {
+            margin: 10px 0;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Final Verification Test</h1>
+    <p>This test will verify that all components of the student registration system are working correctly.</p>
+    
+    <div class="test-section">
+        <h2>Step 1: Check File Inclusions</h2>
+        <div class="step">
+            <strong>Student Registration Page:</strong> 
+            <span id="studentRegScript">Checking...</span>
+        </div>
+        <div class="step">
+            <strong>Admin Dashboard Page:</strong> 
+            <span id="adminDashboardScript">Checking...</span>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Step 2: Test localStorage Functionality</h2>
+        <button onclick="testLocalStorageFunctionality()">Run localStorage Test</button>
+        <div id="localStorageTestResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Step 3: Simulate Form Submission</h2>
+        <button onclick="simulateFormSubmission()">Simulate Form Submission</button>
+        <div id="formSubmissionResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Step 4: Test Data Retrieval</h2>
+        <button onclick="testDataRetrieval()">Test Data Retrieval</button>
+        <div id="dataRetrievalResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Step 5: Clear Test Data</h2>
+        <button onclick="clearTestData()">Clear Test Data</button>
+        <div id="clearTestDataResult"></div>
+    </div>
+
+    <script>
+        // Check if required scripts are included
+        window.addEventListener('DOMContentLoaded', function() {
+            // Check student registration page scripts
+            const studentRegScript = document.getElementById('studentRegScript');
+            const appScript = document.querySelector('script[src="../app.js"]');
+            if (appScript) {
+                studentRegScript.innerHTML = '<span class="success">✓ app.js is included</span>';
+            } else {
+                studentRegScript.innerHTML = '<span class="error">✗ app.js is missing</span>';
+            }
+            
+            // Check admin dashboard page scripts
+            const adminDashboardScript = document.getElementById('adminDashboardScript');
+            const dashboardScript = document.querySelector('script[src="../dashboard.js"]');
+            if (dashboardScript) {
+                adminDashboardScript.innerHTML = '<span class="success">✓ dashboard.js is included</span>';
+            } else {
+                adminDashboardScript.innerHTML = '<span class="error">✗ dashboard.js is missing</span>';
+            }
+        });
+        
+        // Test localStorage functionality
+        function testLocalStorageFunctionality() {
+            const resultDiv = document.getElementById('localStorageTestResult');
+            try {
+                // Test writing
+                const testKey = 'verification_test_' + Date.now();
+                const testData = {
+                    id: testKey,
+                    message: 'localStorage test',
+                    timestamp: new Date().toISOString()
+                };
+                
+                localStorage.setItem(testKey, JSON.stringify(testData));
+                
+                // Test reading
+                const retrievedData = JSON.parse(localStorage.getItem(testKey));
+                
+                // Test deletion
+                localStorage.removeItem(testKey);
+                
+                if (retrievedData.id === testKey && retrievedData.message === 'localStorage test') {
+                    resultDiv.innerHTML = '<div class="success">✓ localStorage is working correctly</div>';
+                } else {
+                    resultDiv.innerHTML = '<div class="error">✗ localStorage data mismatch</div>';
+                }
+            } catch (e) {
+                resultDiv.innerHTML = '<div class="error">✗ localStorage error: ' + e.message + '</div>';
+            }
+        }
+        
+        // Simulate form submission
+        function simulateFormSubmission() {
+            const resultDiv = document.getElementById('formSubmissionResult');
+            try {
+                // Create student data
+                const studentData = {
+                    id: 'student_' + Date.now(),
+                    full_name: 'Verification Test Student',
+                    age: 25,
+                    email: 'verify@test.com',
+                    password: 'testpassword',
+                    gender: 'Male',
+                    gnit_branch: 'GNIT-K',
+                    course: 'BE_CSE',
+                    created_at: new Date().toISOString()
+                };
+                
+                // Get existing students
+                let students = JSON.parse(localStorage.getItem('students') || '[]');
+                
+                // Add new student
+                students.push(studentData);
+                
+                // Save to localStorage
+                localStorage.setItem('students', JSON.stringify(students));
+                
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <h3>✓ Form submission simulation successful!</h3>
+                        <p>Student data saved to localStorage:</p>
+                        <pre>${JSON.stringify(studentData, null, 2)}</pre>
+                    </div>
+                `;
+            } catch (e) {
+                resultDiv.innerHTML = '<div class="error">✗ Error during form submission simulation: ' + e.message + '</div>';
+            }
+        }
+        
+        // Test data retrieval
+        function testDataRetrieval() {
+            const resultDiv = document.getElementById('dataRetrievalResult');
+            try {
+                const students = JSON.parse(localStorage.getItem('students') || '[]');
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <h3>Data Retrieval Results:</h3>
+                        <p>Found ${students.length} student(s) in localStorage</p>
+                        <pre>${JSON.stringify(students, null, 2)}</pre>
+                    </div>
+                `;
+            } catch (e) {
+                resultDiv.innerHTML = '<div class="error">✗ Error retrieving data: ' + e.message + '</div>';
+            }
+        }
+        
+        // Clear test data
+        function clearTestData() {
+            const resultDiv = document.getElementById('clearTestDataResult');
+            try {
+                localStorage.removeItem('students');
+                resultDiv.innerHTML = '<div class="success">✓ Test data cleared from localStorage</div>';
+            } catch (e) {
+                resultDiv.innerHTML = '<div class="error">✗ Error clearing test data: ' + e.message + '</div>';
+            }
+        }
+    </script>
+</body>
+</html>

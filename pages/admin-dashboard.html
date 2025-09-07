@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | JIS Group</title>
+    <link rel="stylesheet" href="../styles.css">
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeInDown 0.6s ease-out;
+        }
+        
+        .dashboard-header h1 {
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .btn-refresh {
+            background: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-logout {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-home {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            animation: fadeIn 1s ease-out;
+        }
+        
+        .students-table th,
+        .students-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .students-table th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .students-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .students-table tr:hover {
+            background-color: #e9ecef;
+            transform: scale(1.01);
+            transition: transform 0.2s ease;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--primary-color);
+        }
+        
+        .error {
+            text-align: center;
+            padding: 20px;
+            color: var(--danger-color);
+            background: #f8d7da;
+            border-radius: var(--border-radius);
+            margin: 20px 0;
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        .search-box {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            width: 300px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+        
+        /* GNIT College Related Animations */
+        .gnit-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            animation: pulse 3s infinite;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            text-align: center;
+            min-width: 150px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(102, 126, 234, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(102, 126, 234, 0); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        @media (max-width: 768px) {
+            .students-table {
+                font-size: 0.8rem;
+            }
+            
+            .students-table th,
+            .students-table td {
+                padding: 8px 5px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1><span class="gnit-badge">GNIT</span> Student Registration Dashboard</h1>
+            <div class="user-info">
+                <div class="user-avatar">A</div>
+                <div>Admin</div>
+            </div>
+        </div>
+        
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-number" id="totalStudents">0</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalBranches">0</div>
+                <div class="stat-label">GNIT Branches</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="recentRegs">0</div>
+                <div class="stat-label">Recent Registrations</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <input type="text" class="search-box" id="searchBox" placeholder="Search students by name, email, or course...">
+            <div>
+                <button class="btn btn-refresh" id="refreshBtn">Refresh Data</button>
+                <button class="btn btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+        
+        <div id="dataContainer">
+            <div class="loading">Loading student data from localStorage...</div>
+        </div>
+    </div>
+    
+    <script>
+        // Using localStorage for college assignment purposes
+        // Function to get students from localStorage
+        function getStudentsFromLocalStorage() {
+            try {
+                const students = JSON.parse(localStorage.getItem('students') || '[]');
+                return students;
+            } catch (error) {
+                console.error('Error reading students from localStorage:', error);
+                return [];
+            }
+        }
+        
+        // Wait for DOM to load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load student data when page loads
+            loadStudentData();
+            
+            // Set up refresh button
+            const refreshBtn = document.getElementById('refreshBtn');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', loadStudentData);
+            }
+            
+            // Set up search functionality
+            const searchBox = document.getElementById('searchBox');
+            if (searchBox) {
+                searchBox.addEventListener('input', function() {
+                    // In a real implementation, we would re-query Supabase with the search term
+                    // For now, we'll just show an alert
+                    if (this.value.length > 0) {
+                        alert('In a real implementation, this would search the Supabase database for: ' + this.value);
+                    }
+                });
+            }
+        });
+        
+        // Function to fetch and display student data
+        function loadStudentData() {
+            const dataContainer = document.getElementById('dataContainer');
+            
+            try {
+                // Show loading message
+                dataContainer.innerHTML = '<div class="loading">Loading student data from localStorage...</div>';
+                
+                // Fetch data from localStorage
+                const data = getStudentsFromLocalStorage();
+                
+                console.log('Successfully fetched student data from localStorage:', data);
+                
+                // Update stats
+                updateStats(data);
+                
+                // Display data
+                displayStudentData(data);
+            } catch (error) {
+                console.error('Error fetching student data:', error);
+                dataContainer.innerHTML = `
+                    <div class="error">
+                        Error loading student data from localStorage: ${error.message}
+                        <br><br>
+                        Please make sure your browser supports localStorage.
+                    </div>
+                `;
+            }
+        }
+        
+        // Function to update dashboard stats
+        function updateStats(students) {
+            document.getElementById('totalStudents').textContent = students.length;
+            document.getElementById('totalBranches').textContent = 4; // We have 4 GNIT branches
+            
+            // Calculate recent registrations (last 7 days)
+            const recentRegs = students.filter(student => {
+                // Handle both date string and Date object
+                const regDate = new Date(student.created_at);
+                const oneWeekAgo = new Date();
+                oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+                return regDate > oneWeekAgo;
+            }).length;
+            
+            document.getElementById('recentRegs').textContent = recentRegs;
+        }
+        
+        // Function to display student data in a table
+        function displayStudentData(students) {
+            const dataContainer = document.getElementById('dataContainer');
+            
+            if (!students || students.length === 0) {
+                dataContainer.innerHTML = '<div class="no-data">No student registrations found.</div>';
+                return;
+            }
+            
+            // Sort students by registration date (newest first)
+            students.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            
+            // Create table HTML
+            let tableHTML = `
+                <table class="students-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Email</th>
+                            <th>Gender</th>
+                            <th>Branch</th>
+                            <th>Course</th>
+                            <th>Registration Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            // Add student data rows
+            students.forEach(student => {
+                // Handle date formatting
+                let registrationDate = 'N/A';
+                if (student.created_at) {
+                    try {
+                        registrationDate = new Date(student.created_at).toLocaleDateString();
+                    } catch (e) {
+                        registrationDate = student.created_at;
+                    }
+                }
+                
+                tableHTML += `
+                    <tr>
+                        <td>${student.id || 'N/A'}</td>
+                        <td>${student.full_name || 'N/A'}</td>
+                        <td>${student.age || 'N/A'}</td>
+                        <td>${student.email || 'N/A'}</td>
+                        <td>${student.gender || 'N/A'}</td>
+                        <td><span class="gnit-badge">${student.gnit_branch || 'N/A'}</span></td>
+                        <td>${student.course || 'N/A'}</td>
+                        <td>${registrationDate}</td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += `
+                    </tbody>
+                </table>
+            `;
+            
+            // Display the table
+            dataContainer.innerHTML = tableHTML;
+        }
+        
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = 'admin-login.html';
+            }
+        }
+    </script>
+    <script src="../dashboard.js"></script>
+</body>
+</html>

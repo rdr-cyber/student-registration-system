@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thank You | JIS Group</title>
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        .thank-you-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: var(--font-primary);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .thank-you-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            z-index: 10;
+            animation: slideInUp 0.8s ease-out;
+        }
+        
+        .check-animation {
+            width: 100px;
+            height: 100px;
+            background: var(--success-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 3rem;
+            position: relative;
+            animation: scaleIn 0.5s ease-out, float 3s ease-in-out infinite;
+        }
+        
+        .check-animation::before {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--success-color);
+            animation: ripple 1.5s infinite;
+            opacity: 0;
+        }
+        
+        .thank-you-card h1 {
+            color: var(--success-color);
+            margin-bottom: 15px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .thank-you-card p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            animation: fadeInUp 1s ease-out;
+        }
+        
+        .btn-home {
+            background: var(--primary-color);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            animation: fadeInUp 1.2s ease-out;
+        }
+        
+        .btn-home:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            opacity: 0;
+        }
+        
+        /* GNIT College Related Animations */
+        .gnit-icons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .gnit-icon {
+            font-size: 2rem;
+            animation: bounce 2s infinite;
+        }
+        
+        .gnit-icon:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .gnit-icon:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        /* Animations */
+        @keyframes scaleIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            70% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes ripple {
+            0% {
+                transform: scale(0.8);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.8);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+        
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+        
+        @keyframes slideInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Background elements for GNIT theme */
+        .background-element {
+            position: absolute;
+            opacity: 0.1;
+            z-index: 1;
+            font-size: 5rem;
+            animation: rotate 20s linear infinite;
+        }
+        
+        .element-1 {
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+        
+        .element-2 {
+            top: 20%;
+            right: 10%;
+            animation-delay: -5s;
+        }
+        
+        .element-3 {
+            bottom: 15%;
+            left: 15%;
+            animation-delay: -10s;
+        }
+        
+        .element-4 {
+            bottom: 25%;
+            right: 20%;
+            animation-delay: -15s;
+        }
+        
+        @keyframes rotate {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="thank-you-container">
+        <!-- Background elements for GNIT theme -->
+        <div class="background-element element-1">🎓</div>
+        <div class="background-element element-2">📚</div>
+        <div class="background-element element-3">🏫</div>
+        <div class="background-element element-4">👨‍🎓</div>
+        
+        <div class="thank-you-card">
+            <div class="check-animation">✓</div>
+            <h1>Thank You!</h1>
+            <div class="gnit-icons">
+                <div class="gnit-icon">🎓</div>
+                <div class="gnit-icon">📚</div>
+                <div class="gnit-icon">👨‍🎓</div>
+            </div>
+            <p>Your registration has been successfully submitted. We're excited to have you join our GNIT institution!</p>
+            <button class="btn-home" onclick="window.location.href='../index.html'">Back to Home</button>
+        </div>
+    </div>
+    
+    <script>
+        // Create confetti effect
+        document.addEventListener('DOMContentLoaded', function() {
+            createConfetti();
+        });
+        
+        function createConfetti() {
+            const container = document.querySelector('.thank-you-container');
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#667eea', '#764ba2'];
+            
+            for (let i = 0; i < 150; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.opacity = Math.random();
+                confetti.style.width = Math.random() * 10 + 5 + 'px';
+                confetti.style.height = Math.random() * 10 + 5 + 'px';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                
+                container.appendChild(confetti);
+                
+                // Animate confetti
+                const animation = confetti.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(${window.innerHeight}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 3000 + 2000,
+                    easing: 'cubic-bezier(0.1, 0.8, 0.2, 1)'
+                });
+                
+                // Remove confetti after animation
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+    </script>
+</body>
+</html>

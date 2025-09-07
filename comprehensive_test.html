@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        button {
+            background: #4361ee;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #3a56d4;
+        }
+        .error {
+            color: red;
+            background: #ffe6e6;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            color: green;
+            background: #e6ffe6;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .warning {
+            color: orange;
+            background: #fff3e6;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        pre {
+            background: #333;
+            color: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Comprehensive Test for Student Registration System</h1>
+    
+    <div class="test-section">
+        <h2>1. Browser Support Test</h2>
+        <button onclick="testBrowserSupport()">Test Browser Support</button>
+        <div id="browserSupportResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. localStorage Test</h2>
+        <button onclick="testLocalStorage()">Test localStorage</button>
+        <div id="localStorageResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Form Submission Test</h2>
+        <form id="testForm">
+            <div>
+                <label for="testName">Name:</label>
+                <input type="text" id="testName" value="Test Student" required>
+            </div>
+            <div>
+                <label for="testAge">Age:</label>
+                <input type="number" id="testAge" value="20" required>
+            </div>
+            <div>
+                <label for="testEmail">Email:</label>
+                <input type="email" id="testEmail" value="test@example.com" required>
+            </div>
+            <div>
+                <button type="submit">Submit Test Form</button>
+            </div>
+        </form>
+        <div id="formTestResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. Data Retrieval Test</h2>
+        <button onclick="testDataRetrieval()">Test Data Retrieval</button>
+        <div id="dataRetrievalResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>5. Clear Data Test</h2>
+        <button onclick="testClearData()">Clear All Data</button>
+        <div id="clearDataResult"></div>
+    </div>
+
+    <script>
+        // Test browser support
+        function testBrowserSupport() {
+            const resultDiv = document.getElementById('browserSupportResult');
+            let html = '<h3>Browser Support Results:</h3><ul>';
+            
+            // Check localStorage support
+            if (typeof(Storage) !== "undefined") {
+                html += '<li class="success">✓ localStorage is supported</li>';
+            } else {
+                html += '<li class="error">✗ localStorage is not supported</li>';
+            }
+            
+            // Check FormData support
+            if (typeof(FormData) !== "undefined") {
+                html += '<li class="success">✓ FormData is supported</li>';
+            } else {
+                html += '<li class="error">✗ FormData is not supported</li>';
+            }
+            
+            // Check DOMContentLoaded support
+            if ('addEventListener' in document) {
+                html += '<li class="success">✓ addEventListener is supported</li>';
+            } else {
+                html += '<li class="error">✗ addEventListener is not supported</li>';
+            }
+            
+            html += '</ul>';
+            resultDiv.innerHTML = html;
+        }
+        
+        // Test localStorage functionality
+        function testLocalStorage() {
+            const resultDiv = document.getElementById('localStorageResult');
+            try {
+                // Test writing
+                const testKey = 'test_key_' + Date.now();
+                const testData = {test: 'data', timestamp: new Date().toISOString()};
+                localStorage.setItem(testKey, JSON.stringify(testData));
+                
+                // Test reading
+                const retrievedData = JSON.parse(localStorage.getItem(testKey));
+                
+                // Test deletion
+                localStorage.removeItem(testKey);
+                
+                if (JSON.stringify(retrievedData) === JSON.stringify(testData)) {
+                    resultDiv.innerHTML = '<div class="success">✓ localStorage is working correctly</div>';
+                } else {
+                    resultDiv.innerHTML = '<div class="error">✗ localStorage data mismatch</div>';
+                }
+            } catch (e) {
+                resultDiv.innerHTML = '<div class="error">✗ localStorage error: ' + e.message + '</div>';
+            }
+        }
+        
+        // Test form submission
+        document.getElementById('testForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const resultDiv = document.getElementById('formTestResult');
+            
+            try {
+                // Get form data
+                const formData = new FormData(this);
+                const studentData = {
+                    id: 'student_' + Date.now(),
+                    full_name: formData.get('name'),
+                    age: parseInt(formData.get('age')),
+                    email: formData.get('email'),
+                    gender: 'Male',
+                    gnit_branch: 'GNIT-K',
+                    course: 'BE_CSE',
+                    created_at: new Date().toISOString()
+                };
+                
+                // Get existing students
+                let students = JSON.parse(localStorage.getItem('students') || '[]');
+                
+                // Add new student
+                students.push(studentData);
+                
+                // Save to localStorage
+                localStorage.setItem('students', JSON.stringify(students));
+                
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <h3>Form submission successful!</h3>
+                        <p>Student data saved to localStorage:</p>
+                        <pre>${JSON.stringify(studentData, null, 2)}</pre>
+                    </div>
+                `;
+            } catch (e) {
+                resultDiv.innerHTML = '<div class="error">Error saving form data: ' + e.message + '</div>';
+            }
+        });
+        
+        // Test data retrieval
+        function testDataRetrieval() {
+            const resultDiv = document.getElementById('dataRetrievalResult');
+            try {
+                const students = JSON.parse(localStorage.getItem('students') || '[]');
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <h3>Data Retrieval Results:</h3>
+                        <p>Found ${students.length} student(s) in localStorage</p>
+                        <pre>${JSON.stringify(students, null, 2)}</pre>
+                    </div>
+                `;
+            } catch (e) {
+                resultDiv.innerHTML = '<div class="error">Error retrieving data: ' + e.message + '</div>';
+            }
+        }
+        
+        // Test clear data
+        function testClearData() {
+            const resultDiv = document.getElementById('clearDataResult');
+            try {
+                localStorage.removeItem('students');
+                resultDiv.innerHTML = '<div class="success">✓ All student data cleared from localStorage</div>';
+            } catch (e) {
+                resultDiv.innerHTML = '<div class="error">Error clearing data: ' + e.message + '</div>';
+            }
+        }
+        
+        // Run initial tests
+        window.addEventListener('DOMContentLoaded', function() {
+            testBrowserSupport();
+            testLocalStorage();
+        });
+    </script>
+</body>
+</html>

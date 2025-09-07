@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Data Storage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #4361ee;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #3a56d4;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Test Data Storage Functionality</h1>
+        <p>This page helps you test if the data storage functionality is working correctly.</p>
+        
+        <div class="form-group">
+            <button onclick="testLocalStorage()">Test localStorage Support</button>
+            <button onclick="addTestStudent()">Add Test Student</button>
+            <button onclick="viewStudents()">View Students</button>
+            <button onclick="clearStudents()">Clear All Students</button>
+        </div>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // Generate unique ID for students
+        function generateId() {
+            return 'student_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        }
+        
+        // Get students from localStorage
+        function getStudents() {
+            try {
+                return JSON.parse(localStorage.getItem('students') || '[]');
+            } catch (error) {
+                console.error('Error reading students from localStorage:', error);
+                return [];
+            }
+        }
+        
+        // Save students to localStorage
+        function saveStudents(students) {
+            try {
+                localStorage.setItem('students', JSON.stringify(students));
+                return true;
+            } catch (error) {
+                console.error('Error saving students to localStorage:', error);
+                return false;
+            }
+        }
+        
+        // Test localStorage support
+        function testLocalStorage() {
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                const testKey = 'test_key_' + Date.now();
+                localStorage.setItem(testKey, 'test_value');
+                const retrievedValue = localStorage.getItem(testKey);
+                localStorage.removeItem(testKey);
+                
+                if (retrievedValue === 'test_value') {
+                    resultDiv.innerHTML = '✅ localStorage is supported and working correctly!';
+                    resultDiv.className = 'result success';
+                } else {
+                    throw new Error('localStorage test failed');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '❌ localStorage is not supported or is disabled: ' + error.message;
+                resultDiv.className = 'result error';
+            }
+        }
+        
+        // Add a test student
+        function addTestStudent() {
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                // Create test student data
+                const testStudent = {
+                    id: generateId(),
+                    full_name: 'Test Student ' + Math.floor(Math.random() * 1000),
+                    age: Math.floor(Math.random() * 30) + 18,
+                    email: 'test' + Math.floor(Math.random() * 1000) + '@example.com',
+                    password: 'password123',
+                    gender: Math.random() > 0.5 ? 'Male' : 'Female',
+                    gnit_branch: ['GNIT-K', 'GNITC', 'GNIT', 'GNIT-Dalewal'][Math.floor(Math.random() * 4)],
+                    course: ['BE_CSE', 'BE_AI_ML', 'BE_ECE', 'BSc_Data_Science', 'MTech_CSE'][Math.floor(Math.random() * 5)],
+                    created_at: new Date().toISOString()
+                };
+                
+                // Get existing students
+                let students = getStudents();
+                
+                // Add new student
+                students.push(testStudent);
+                
+                // Save to localStorage
+                if (saveStudents(students)) {
+                    resultDiv.innerHTML = '✅ Test student added successfully!\n\nStudent ID: ' + testStudent.id;
+                    resultDiv.className = 'result success';
+                } else {
+                    throw new Error('Failed to save student data');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '❌ Error adding test student: ' + error.message;
+                resultDiv.className = 'result error';
+            }
+        }
+        
+        // View all students
+        function viewStudents() {
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                const students = getStudents();
+                
+                if (students.length === 0) {
+                    resultDiv.innerHTML = 'No students found in localStorage.';
+                    resultDiv.className = 'result info';
+                    return;
+                }
+                
+                // Create table HTML
+                let tableHTML = `
+                    <h3>Students in localStorage (${students.length} total)</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Email</th>
+                                <th>Branch</th>
+                                <th>Course</th>
+                                <th>Registration Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                // Add student data rows
+                students.forEach(student => {
+                    let registrationDate = 'N/A';
+                    if (student.created_at) {
+                        try {
+                            registrationDate = new Date(student.created_at).toLocaleDateString();
+                        } catch (e) {
+                            registrationDate = student.created_at;
+                        }
+                    }
+                    
+                    tableHTML += `
+                        <tr>
+                            <td>${student.id || 'N/A'}</td>
+                            <td>${student.full_name || 'N/A'}</td>
+                            <td>${student.age || 'N/A'}</td>
+                            <td>${student.email || 'N/A'}</td>
+                            <td>${student.gnit_branch || 'N/A'}</td>
+                            <td>${student.course || 'N/A'}</td>
+                            <td>${registrationDate}</td>
+                        </tr>
+                    `;
+                });
+                
+                tableHTML += `
+                        </tbody>
+                    </table>
+                `;
+                
+                resultDiv.innerHTML = tableHTML;
+                resultDiv.className = 'result';
+            } catch (error) {
+                resultDiv.innerHTML = '❌ Error viewing students: ' + error.message;
+                resultDiv.className = 'result error';
+            }
+        }
+        
+        // Clear all students
+        function clearStudents() {
+            const resultDiv = document.getElementById('result');
+            
+            if (confirm('Are you sure you want to clear all student data from localStorage?')) {
+                try {
+                    localStorage.removeItem('students');
+                    resultDiv.innerHTML = '✅ All student data cleared from localStorage.';
+                    resultDiv.className = 'result success';
+                } catch (error) {
+                    resultDiv.innerHTML = '❌ Error clearing students: ' + error.message;
+                    resultDiv.className = 'result error';
+                }
+            }
+        }
+        
+        // Run localStorage test on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            testLocalStorage();
+        });
+    </script>
+</body>
+</html>

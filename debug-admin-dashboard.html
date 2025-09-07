@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Admin Dashboard | JIS Group</title>
+    <link rel="stylesheet" href="../styles.css">
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .debug-info {
+            background-color: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        
+        .error {
+            background-color: #ffe6e6;
+            border: 1px solid #ff9999;
+            color: #cc0000;
+        }
+        
+        .success {
+            background-color: #e6ffe6;
+            border: 1px solid #99ff99;
+            color: #006600;
+        }
+        
+        button {
+            background-color: #4361ee;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background-color: #3a56d4;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <h1>Debug Admin Dashboard</h1>
+        
+        <div class="debug-info" id="status">
+            Enter your Supabase credentials and click "Test Connection"
+        </div>
+        
+        <div>
+            <label for="supabaseUrl">Supabase URL:</label>
+            <input type="text" id="supabaseUrl" placeholder="https://your-project.supabase.co" style="width: 100%; padding: 8px; margin: 5px 0;">
+        </div>
+        
+        <div>
+            <label for="supabaseKey">Supabase Anon Key:</label>
+            <input type="text" id="supabaseKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." style="width: 100%; padding: 8px; margin: 5px 0;">
+        </div>
+        
+        <div>
+            <button onclick="testConnection()">Test Connection</button>
+            <button onclick="fetchStudents()">Fetch Students</button>
+            <button onclick="clearResults()">Clear Results</button>
+        </div>
+        
+        <div id="results"></div>
+    </div>
+
+    <script>
+        let supabaseClient = null;
+        
+        function updateStatus(message, isError = false, isSuccess = false) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = 'debug-info';
+            if (isError) statusDiv.classList.add('error');
+            if (isSuccess) statusDiv.classList.add('success');
+        }
+        
+        function addResult(title, content, isError = false) {
+            const resultsDiv = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = 'debug-info';
+            if (isError) resultDiv.classList.add('error');
+            resultDiv.innerHTML = `<strong>${title}:</strong>\n${JSON.stringify(content, null, 2)}`;
+            resultsDiv.appendChild(resultDiv);
+        }
+        
+        async function testConnection() {
+            const url = document.getElementById('supabaseUrl').value;
+            const key = document.getElementById('supabaseKey').value;
+            
+            if (!url || !key) {
+                updateStatus('Please enter both Supabase URL and Anon Key', true);
+                return;
+            }
+            
+            try {
+                updateStatus('Initializing Supabase client...');
+                supabaseClient = supabase.createClient(url, key);
+                updateStatus('Supabase client initialized successfully!', false, true);
+                addResult('Client Initialization', { url: url, status: 'success' });
+            } catch (error) {
+                updateStatus(`Error initializing Supabase client: ${error.message}`, true);
+                addResult('Client Initialization Error', error, true);
+            }
+        }
+        
+        async function fetchStudents() {
+            if (!supabaseClient) {
+                updateStatus('Please test connection first', true);
+                return;
+            }
+            
+            try {
+                updateStatus('Fetching students from Supabase...');
+                addResult('Request', { 
+                    table: 'students', 
+                    operation: 'select(*)',
+                    orderBy: 'created_at DESC'
+                });
+                
+                const { data, error, count } = await supabaseClient
+                    .from('students')
+                    .select('*', { count: 'exact' })
+                    .order('created_at', { ascending: false });
+                
+                if (error) {
+                    throw error;
+                }
+                
+                updateStatus(`Successfully fetched ${data.length} students`, false, true);
+                addResult('Response', { 
+                    count: data.length,
+                    students: data
+                });
+                
+                if (data.length === 0) {
+                    addResult('Note', 'No students found in the database. Try registering a student first.');
+                }
+            } catch (error) {
+                updateStatus(`Error fetching students: ${error.message}`, true);
+                addResult('Fetch Error', error, true);
+            }
+        }
+        
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            updateStatus('Results cleared');
+        }
+    </script>
+</body>
+</html>

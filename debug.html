@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug localStorage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        button {
+            background: #4361ee;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #3a56d4;
+        }
+        .error {
+            color: red;
+            background: #ffe6e6;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            color: green;
+            background: #e6ffe6;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        pre {
+            background: #333;
+            color: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Debug localStorage Implementation</h1>
+    
+    <div class="container">
+        <h2>Current localStorage Content</h2>
+        <button onclick="showLocalStorage()">Show localStorage Content</button>
+        <div id="localStorageContent"></div>
+    </div>
+    
+    <div class="container">
+        <h2>Add Sample Student Data</h2>
+        <button onclick="addSampleData()">Add Sample Student</button>
+        <div id="addResult"></div>
+    </div>
+    
+    <div class="container">
+        <h2>Clear All Data</h2>
+        <button onclick="clearAllData()">Clear localStorage</button>
+        <div id="clearResult"></div>
+    </div>
+    
+    <div class="container">
+        <h2>Test Form Submission</h2>
+        <form id="testForm">
+            <input type="text" id="name" placeholder="Name" value="Test Student"><br><br>
+            <input type="number" id="age" placeholder="Age" value="20"><br><br>
+            <input type="email" id="email" placeholder="Email" value="test@example.com"><br><br>
+            <button type="submit">Test Form Submission</button>
+        </form>
+        <div id="formResult"></div>
+    </div>
+
+    <script>
+        // Show current localStorage content
+        function showLocalStorage() {
+            const contentDiv = document.getElementById('localStorageContent');
+            try {
+                const students = JSON.parse(localStorage.getItem('students') || '[]');
+                contentDiv.innerHTML = `
+                    <div class="success">
+                        <h3>Students in localStorage:</h3>
+                        <pre>${JSON.stringify(students, null, 2)}</pre>
+                        <p>Number of students: ${students.length}</p>
+                    </div>
+                `;
+            } catch (e) {
+                contentDiv.innerHTML = `<div class="error">Error reading localStorage: ${e.message}</div>`;
+            }
+        }
+        
+        // Add sample student data
+        function addSampleData() {
+            const resultDiv = document.getElementById('addResult');
+            try {
+                // Get existing students
+                let students = JSON.parse(localStorage.getItem('students') || '[]');
+                
+                // Create sample student
+                const sampleStudent = {
+                    id: 'student_' + Date.now(),
+                    full_name: 'Sample Student',
+                    age: 22,
+                    email: 'sample@example.com',
+                    gender: 'Female',
+                    gnit_branch: 'GNITC',
+                    course: 'BE_AI_ML',
+                    created_at: new Date().toISOString()
+                };
+                
+                // Add to array
+                students.push(sampleStudent);
+                
+                // Save back to localStorage
+                localStorage.setItem('students', JSON.stringify(students));
+                
+                resultDiv.innerHTML = '<div class="success">Sample student added successfully!</div>';
+                console.log('Students in localStorage:', students);
+                
+                // Update display
+                showLocalStorage();
+            } catch (e) {
+                resultDiv.innerHTML = '<div class="error">Error adding sample student: ' + e.message + '</div>';
+            }
+        }
+        
+        // Clear all data
+        function clearAllData() {
+            const resultDiv = document.getElementById('clearResult');
+            try {
+                localStorage.removeItem('students');
+                resultDiv.innerHTML = '<div class="success">localStorage cleared!</div>';
+                
+                // Update display
+                showLocalStorage();
+            } catch (e) {
+                resultDiv.innerHTML = '<div class="error">Error clearing localStorage: ' + e.message + '</div>';
+            }
+        }
+        
+        // Test form submission
+        document.getElementById('testForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const resultDiv = document.getElementById('formResult');
+            
+            try {
+                // Get form data
+                const name = document.getElementById('name').value;
+                const age = parseInt(document.getElementById('age').value);
+                const email = document.getElementById('email').value;
+                
+                // Create student data
+                const studentData = {
+                    id: 'student_' + Date.now(),
+                    full_name: name,
+                    age: age,
+                    email: email,
+                    gender: 'Male',
+                    gnit_branch: 'GNIT-K',
+                    course: 'BE_CSE',
+                    created_at: new Date().toISOString()
+                };
+                
+                // Get existing students
+                let students = JSON.parse(localStorage.getItem('students') || '[]');
+                
+                // Add new student
+                students.push(studentData);
+                
+                // Save to localStorage
+                localStorage.setItem('students', JSON.stringify(students));
+                
+                resultDiv.innerHTML = '<div class="success">Form data saved to localStorage successfully!</div>';
+                console.log('Student data saved:', studentData);
+                
+                // Update display
+                showLocalStorage();
+            } catch (e) {
+                resultDiv.innerHTML = '<div class="error">Error saving form data: ' + e.message + '</div>';
+            }
+        });
+        
+        // Show localStorage content when page loads
+        window.addEventListener('DOMContentLoaded', function() {
+            showLocalStorage();
+        });
+    </script>
+</body>
+</html>

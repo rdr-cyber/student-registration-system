@@ -1,10 +1,21 @@
 {
   "version": 2,
   "outputDirectory": ".",
-  "devCommand": "python -m http.server 8000",
   "builds": [
     {
       "src": "**/*.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "**/*.jpg",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "**/*.css",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "**/*.js",
       "use": "@vercel/static"
     }
   ],
